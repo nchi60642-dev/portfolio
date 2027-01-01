@@ -62,7 +62,7 @@
                             <div class="min-w-0">
                                 <p class="text-xs text-gray-500">Email Me</p>
                                 <p class="mt-1 break-all text-sm font-semibold text-white">
-                                    your.email@example.com
+                                    nchi60642@gmail.com
                                 </p>
                             </div>
 

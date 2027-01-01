@@ -201,13 +201,14 @@
 
                         <div>
                             <p class="text-xs text-gray-500">Email</p>
-                            <a href="mailto:your.email@example.com"
+                            <a href="mailto:nchi60642@gmail.com"
                                class="mt-1 block break-all text-sm text-gray-300 transition hover:text-violet-400">
-                                your.email@example.com
+                                nchi60642@gmail.com
                             </a>
                         </div>
 
                     </div>
+                    
 
 
                     <div class="flex items-start gap-3">
