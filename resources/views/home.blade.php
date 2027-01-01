@@ -1,7 +1,7 @@
 
 @extends('layouts.app')
 
-@section('title', 'Your Name | Full-Stack Developer & Award-Winning Project Developer')
+@section('title', 'Nay Chi Phway | Full-Stack Developer & Award-Winning Project Developer')
 
 @section('meta_description', 'Explore my software development portfolio, project case studies, GitHub repositories, resume, and three-time first-place project competition achievements.')
 
