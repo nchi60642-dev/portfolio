@@ -1,66 +1,52 @@
-FROM node:22-alpine AS assets
+FROM node:22-alpine AS frontend
 
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm ci
+RUN npm install
 
 COPY . .
 RUN npm run build
 
 
-FROM dunglas/frankenphp:1-php8.4-bookworm AS base
+FROM dunglas/frankenphp:1-php8.3-bookworm
 
-RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
-    && install-php-extensions intl zip mbstring bcmath
-
-WORKDIR /app
-
-
-FROM base AS dependencies
+RUN install-php-extensions \
+    intl \
+    zip \
+    mbstring \
+    bcmath \
+    opcache
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+WORKDIR /app
 
 COPY composer.json composer.lock ./
 
 RUN composer install \
     --no-dev \
     --no-interaction \
-    --no-progress \
-    --no-scripts \
     --prefer-dist \
-    --optimize-autoloader
+    --optimize-autoloader \
+    --no-scripts
 
 COPY . .
 
-COPY --from=assets /app/public/build ./public/build
+COPY --from=frontend /app/public/build ./public/build
 
-RUN mkdir -p \
-    storage/framework/cache \
-    storage/framework/sessions \
-    storage/framework/views \
-    bootstrap/cache \
-    && composer dump-autoload --no-dev --optimize
+RUN composer dump-autoload --no-dev --optimize \
+    && mkdir -p storage/framework/cache \
+       storage/framework/sessions \
+       storage/framework/views \
+       bootstrap/cache \
+    && chown -R www-data:www-data storage bootstrap/cache
 
-
-FROM base AS runtime
-
-COPY --from=dependencies --chown=www-data:www-data /app /app
-
-COPY --chown=www-data:www-data Caddyfile /etc/frankenphp/Caddyfile
-
-RUN chown -R www-data:www-data /app/storage /app/bootstrap/cache \
-    && chown -R www-data:www-data /config/caddy /data/caddy \
-    && setcap CAP_NET_BIND_SERVICE=+eip /usr/local/bin/frankenphp
-
-ENV PORT=80 \
-    APP_ENV=production \
-    APP_DEBUG=false \
-    LOG_CHANNEL=stderr \
-    CACHE_STORE=array \
-    SESSION_DRIVER=cookie \
-    QUEUE_CONNECTION=sync
+ENV APP_ENV=production
+ENV APP_DEBUG=false
+ENV LOG_CHANNEL=stderr
+ENV PORT=80
 
 USER www-data
 
-CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile"]
+CMD ["frankenphp", "php-server", "--root", "/app/public", "--listen", "0.0.0.0:80"]
