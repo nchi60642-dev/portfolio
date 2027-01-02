@@ -102,7 +102,7 @@
                 </h3>
 
                 <p class="mt-7 text-base leading-8 text-gray-400">
-                    Hello! I'm <span class="font-semibold text-white">Your Name</span>,
+                    Hello! I'm <span class="font-semibold text-white">Nay Chi Phway</span>,
                     a passionate web developer who enjoys transforming ideas into
                     beautiful, functional and user-friendly digital products.
                 </p>
